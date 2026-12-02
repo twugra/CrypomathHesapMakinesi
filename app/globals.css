@@ -107,7 +107,8 @@ input { -webkit-user-select: text; user-select: text; }
 .menu-icon::before, .menu-icon::after { content: ''; position: absolute; left: 0; }
 .menu-icon::before { top: -5px; }
 .menu-icon::after { top: 5px; }
-.topbar-title { margin-left: auto; color: var(--muted); font-size: 13px; letter-spacing: .08em; text-transform: lowercase; }
+.topbar-title { min-width: 0; margin-left: auto; overflow: hidden; color: var(--muted); font-size: 13px; letter-spacing: .08em; text-overflow: ellipsis; text-transform: lowercase; white-space: nowrap; }
+.topbar-title.is-warn { color: var(--danger); }
 .menu-scrim { position: fixed; inset: 0; z-index: 10; background: rgb(0 0 0 / 45%); }
 .menu {
   position: absolute; z-index: 20; left: max(12px, env(safe-area-inset-left)); top: 100%;
@@ -131,18 +132,17 @@ input { -webkit-user-select: text; user-select: text; }
 }
 .stage-slot { flex: 1; min-height: 0; display: flex; align-items: flex-start; justify-content: flex-start; }
 .stage-slot[hidden] { display: none; }
-.stage-slot-custom { align-items: stretch; }
 .pane { width: 100%; }
 .pane-calc { max-width: 360px; }
-.pane-custom { max-width: 440px; display: flex; flex-direction: column; min-height: 0; }
+.pane-custom { position: relative; max-width: 360px; }
 
 /* ── hesap makinesi ────────────────────────────────── */
 .display-panel {
-  min-height: 112px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end;
+  height: 124px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end;
   padding: 12px 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
 }
 .display-label { align-self: flex-start; margin-bottom: auto; color: var(--muted); font-size: 11px; letter-spacing: .14em; }
-.expression-line { min-height: 18px; margin: 6px 0 0; color: var(--muted); text-align: right; font-size: 13px; }
+.expression-line { max-width: 100%; height: 18px; margin: 6px 0 0; overflow: hidden; color: var(--muted); text-align: right; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 18px; }
 .calculator-display {
   display: block; width: 100%; overflow: hidden; text-align: right;
   font-size: clamp(36px, 11vw, 48px); font-weight: 500; line-height: 1.15; letter-spacing: -.04em;
@@ -158,26 +158,17 @@ input { -webkit-user-select: text; user-select: text; }
 .key-equals:active { background: #3aa7e0; }
 .keypad > span { background: var(--surface); }
 
-/* ── custom ────────────────────────────────────────── */
-.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface); }
-.screen-head { flex: none; display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
-.screen-status { color: var(--accent); letter-spacing: .02em; text-transform: none; text-align: right; }
-.log { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 12px; -webkit-overflow-scrolling: touch; }
-.log-line { margin: 0 0 4px; font-size: 15px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
-.log-in { color: var(--muted); }
-.log-ask { color: var(--accent); }
-.log-err { color: var(--danger); }
-.prompt-row { flex: none; display: flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 48px; border-top: 1px solid var(--line); background: var(--bg); }
-.prompt-mark { flex: none; max-width: 55%; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.prompt-input { flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; outline: 0; background: transparent; font-size: 16px; /* 16px: iOS zoom yapmasın */ caret-color: var(--accent); }
+/* ── crypto: hesap makinesiyle aynı ekran + tuş takımı ── */
+.display-head { align-self: stretch; display: flex; align-items: center; gap: 8px; min-height: 17px; margin-bottom: auto; }
+.display-head .display-label { align-self: auto; margin: 0; white-space: nowrap; }
+.display-status { margin-left: auto; color: var(--accent); font-size: 11px; letter-spacing: .02em; white-space: nowrap; }
+.head-btn { height: 17px; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: var(--muted); font-size: 10px; letter-spacing: .08em; }
+.head-btn[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+.pane-custom .expression-line, .pane-custom .calculator-display { white-space: pre; }
+.pane-custom .expression-line.is-multi { color: var(--fg); font-size: 16px; } /* çok satırlı çıktıda üst satır da tam kullanılır */
+.caret { display: inline-block; width: 2px; height: .85em; margin-left: 3px; vertical-align: -.05em; background: var(--accent); animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.hidden-input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; font-size: 16px; /* 16px: iOS zoom yapmasın */ }
+.key-text { font-size: 13px; }
 
-/* buton alanı: üst %20 (kopyala/yapıştır yan yana), alt %80 (klavye) */
-.actions { flex: none; height: clamp(180px, 30dvh, 260px); margin-top: 12px; display: grid; grid-template-rows: 20% 80%; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--line); gap: 1px; }
-.actions-top { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; min-height: 0; }
-.act { min-height: 0; border: 0; background: var(--surface); font-size: 15px; }
-.act:active { background: var(--raised); }
-.act-main { background: var(--accent); color: var(--accent-fg); font-size: 20px; font-weight: 600; }
-.act-main:active { background: #3aa7e0; }
-
-@media (max-height: 520px) { .actions { height: 120px; } .calc-key { height: 44px; } .display-panel { min-height: 84px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }

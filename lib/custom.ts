@@ -18,17 +18,11 @@ const alfabeEng = 'abcdefghijklmnopqrstuvwxyz'.split('')
 const alfabeTr = 'abcçdefgğhıijklmnoöprsştuüvyz'.split('')
 
 const MENU = [
-  'Komutlar (adını yaz):',
-  '  binary   binary -> sayı',
-  '  sayi     sayı -> binary',
-  '  sezar    şifrele / çöz / kır',
-  '  vigenere şifrele / çöz',
-  '  atbash',
-  '  zigzag   (rail fence)',
-  '  hill',
-  '  scytale',
-  '  menu     bu listeyi tekrar göster',
-  '  temizle  ekranı temizle',
+  'komut yaz + enter:',
+  'binary · sayi · sezar',
+  'vigenere · atbash',
+  'zigzag · hill · scytale',
+  'menu · temizle',
 ]
 
 // ── yardımcılar ──────────────────────────────────────────────
@@ -44,7 +38,7 @@ async function sor(ctx: CustomCtx, prompt: string, secenekler: Record<string, st
     for (const [sonuc, yazilislar] of Object.entries(secenekler)) {
       if (yazilislar.includes(cevap)) return sonuc
     }
-    ctx.print(`  geçersiz. şunlardan biri: ${Object.values(secenekler).map((v) => v[0]).join(' / ')}`)
+    ctx.print(`geçersiz: ${Object.values(secenekler).map((v) => v[0]).join('/')}`)
   }
 }
 
@@ -52,7 +46,7 @@ async function sayiSor(ctx: CustomCtx, prompt: string): Promise<number> {
   while (true) {
     const n = parseInt((await ctx.ask(prompt)).trim(), 10)
     if (!Number.isNaN(n)) return n
-    ctx.print('  sayı gir.')
+    ctx.print('sayı gir.')
   }
 }
 
@@ -110,7 +104,7 @@ async function sezar(ctx: CustomCtx) {
       })
       .join('')
 
-  const islem = await sor(ctx, 'İşlem (şifrele / çöz / kır): ', {
+  const islem = await sor(ctx, 'İşlem (şifrele/çöz/kır): ', {
     e: ['şifrele', 'sifrele', 'e'],
     d: ['çöz', 'coz', 'd'],
     k: ['kır', 'kir', 'k'],
@@ -155,7 +149,7 @@ async function vigenere(ctx: CustomCtx) {
       sonuc += c
     }
   }
-  ctx.print((sifrele ? 'Şifreli' : 'Çözülmüş') + ' metin: ' + sonuc)
+  ctx.print((sifrele ? 'şifreli' : 'çözülmüş') + ': ' + sonuc)
 }
 
 // ── atbash ───────────────────────────────────────────────────
@@ -179,7 +173,7 @@ async function zigzag(ctx: CustomCtx) {
   const m = await modSor(ctx)
   let metin = await ctx.ask('Metin: ')
   const ray = await sayiSor(ctx, 'Ray sayısı (anahtar): ')
-  if (await evetMi(ctx, 'Boşluk ve noktalama atılsın mı? (evet / hayır): ')) {
+  if (await evetMi(ctx, 'Boşluk at? (evet/hayır): ')) {
     metin = [...metin].filter(harfMi).join('')
   }
 
@@ -222,11 +216,11 @@ async function zigzag(ctx: CustomCtx) {
   const duzH = [...duz]
   ctx.print('Zigzag deseni:')
   for (let rr = 0; rr < ray; rr++) {
-    ctx.print(duzH.map((c, i) => (desen[i] === rr ? c : '.')).join(' '))
+    ctx.print(duzH.map((c, i) => (desen[i] === rr ? c : '.')).join(''))
   }
   ctx.print('')
-  ctx.print('Düz metin    : ' + duz)
-  ctx.print('Şifreli metin: ' + sifreli)
+  ctx.print('düz: ' + duz)
+  ctx.print('şifreli: ' + sifreli)
 }
 
 // ── hill ─────────────────────────────────────────────────────
@@ -249,7 +243,7 @@ function det(m: number[][]): number {
 async function hill(ctx: CustomCtx) {
   const m = await modSor(ctx)
   const metin = await ctx.ask('Metin: ')
-  const anahtar = await ctx.ask('Anahtar (harf, uzunluk 4, 9, 16...; örn GYBNQKURP): ')
+  const anahtar = await ctx.ask('Anahtar (4/9/16 harf): ')
 
   // sadece A-Z kullanılır
   const harf = [...metin.toUpperCase()].filter((c) => c >= 'A' && c <= 'Z').map((c) => c.charCodeAt(0) - 65)
@@ -314,23 +308,23 @@ async function hill(ctx: CustomCtx) {
 
   if (m === 'd') {
     ctx.print('')
-    ctx.print('Ters anahtar matrisi (mod 26):')
+    ctx.print('Ters matris (mod 26):')
     ters.forEach((r) => ctx.print(r.map((x) => String(x).padStart(2)).join(' ')))
   }
 
   ctx.print('')
-  ctx.print('Blok deseni (giriş -> çıkış):')
+  ctx.print('Bloklar:')
   bloklar.forEach((b, i) => {
-    ctx.print(`${yaz(b)} [${b.join(', ')}] -> [${sonuclar[i].join(', ')}] ${yaz(sonuclar[i])}`)
+    ctx.print(`${yaz(b)}→${yaz(sonuclar[i])}`)
   })
 
   ctx.print('')
   if (m === 'e') {
-    ctx.print('Düz metin    : ' + giris)
-    ctx.print('Şifreli metin: ' + cikis)
+    ctx.print('düz: ' + giris)
+    ctx.print('şifreli: ' + cikis)
   } else {
-    ctx.print('Şifreli metin: ' + giris)
-    ctx.print('Düz metin    : ' + cikis)
+    ctx.print('şifreli: ' + giris)
+    ctx.print('düz: ' + cikis)
   }
 }
 
@@ -339,8 +333,8 @@ async function hill(ctx: CustomCtx) {
 async function scytale(ctx: CustomCtx) {
   const m = await modSor(ctx)
   let metin = await ctx.ask('Metin: ')
-  const r = await sayiSor(ctx, 'Çubuk çevresindeki harf sayısı (anahtar): ')
-  if (await evetMi(ctx, 'Boşluk ve noktalama atılsın mı? (evet / hayır): ')) {
+  const r = await sayiSor(ctx, 'Çubuk harf sayısı: ')
+  if (await evetMi(ctx, 'Boşluk at? (evet/hayır): ')) {
     metin = [...metin].filter(harfMi).join('')
   }
 
@@ -381,21 +375,17 @@ async function scytale(ctx: CustomCtx) {
     duz = satirlar.map((s) => s.join('')).join('')
   }
 
-  ctx.print('Çubuk deseni (satır = çubuk boyunca yazılan düz metin):')
-  satirlar.forEach((s) => ctx.print(s.join(' ')))
+  ctx.print('Çubuk deseni:')
+  satirlar.forEach((s) => ctx.print(s.join('')))
   ctx.print('')
-  ctx.print('Düz metin    : ' + duz)
-  ctx.print('Şifreli metin: ' + sifreli)
+  ctx.print('düz: ' + duz)
+  ctx.print('şifreli: ' + sifreli)
 }
 
 // ── giriş noktaları ──────────────────────────────────────────
 
 export async function custom_on_start(ctx: CustomCtx): Promise<void> {
-  ctx.print('Cryptomath çözücü')
-  ctx.print('')
   MENU.forEach((l) => ctx.print(l))
-  ctx.print('')
-  ctx.print('Not: polybius, pigpen (özel karakter) ve cryptex yok.')
 }
 
 export async function custom_running(ctx: CustomCtx, args: CustomArgs): Promise<void> {

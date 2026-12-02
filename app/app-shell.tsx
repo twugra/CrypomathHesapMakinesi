@@ -11,10 +11,45 @@ const items: { id: Tab; label: string }[] = [
   { id: 'custom', label: 'Crypto' },
 ]
 
+// Hesap makinesi sekmesinin doğal boyutu (px):
+//   genişlik : .stage padding 16×2 + .pane-calc 360                      = 392
+//   yükseklik: topbar 48 + padding 16 + ekran 124 + boşluk 12 + tuşlar 296 + padding 16 = 512
+const TARGET = { w: 392, h: 512 }
+const TOL = 10
+
+function useSizeHint() {
+  const [hint, setHint] = useState<{ ok: boolean; text: string } | null>(null)
+  useEffect(() => {
+    const coarse = window.matchMedia('(pointer: coarse)')
+    const check = () => {
+      if (coarse.matches) {
+        setHint(null) // telefon / tablet: pencere boyutu ayarlanamaz
+        return
+      }
+      const w = window.innerWidth
+      const h = window.innerHeight
+      const dw = w - TARGET.w
+      const dh = h - TARGET.h
+      if (Math.abs(dw) <= TOL && Math.abs(dh) <= TOL) {
+        setHint({ ok: true, text: 'boyut tamam ✓' })
+        return
+      }
+      const big = dw > TOL || dh > TOL
+      const small = dw < -TOL || dh < -TOL
+      const verb = big && small ? 'ayarla' : big ? 'küçült' : 'büyüt'
+      setHint({ ok: false, text: `ekranı ${verb}: ${w}×${h} → ${TARGET.w}×${TARGET.h}` })
+    }
+    check()
+    window.addEventListener('resize', check)
+    return () => window.removeEventListener('resize', check)
+  }, [])
+  return hint
+}
+
 export function AppShell() {
   const [tab, setTab] = useState<Tab>('custom')
   const [menuOpen, setMenuOpen] = useState(false)
-  const [startSignal, setStartSignal] = useState(0)
+  const [startSignal, setStartSignal] = useState(1) // 1: ilk açılışta da custom_on_start çalışsın
 
   const select = (next: Tab) => {
     setMenuOpen(false)
@@ -48,7 +83,7 @@ export function AppShell() {
     return () => window.removeEventListener('keydown', onKey)
   }, [menuOpen])
 
-  const current = items.find((i) => i.id === tab)!
+  const sizeHint = useSizeHint()
 
   return (
     <div className="app">
@@ -63,7 +98,9 @@ export function AppShell() {
           <span className="menu-icon" aria-hidden="true" />
           <span>Menü</span>
         </button>
-        <span className="topbar-title">En iyi performans için ekranı olabildiğince küçült</span>
+        <span className={`topbar-title${sizeHint && !sizeHint.ok ? ' is-warn' : ''}`} role="status">
+          {sizeHint ? sizeHint.text : 'En iyi performans için ekranı olabildiğince küçült'}
+        </span>
 
         {menuOpen && (
           <>

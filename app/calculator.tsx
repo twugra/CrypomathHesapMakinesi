@@ -85,7 +85,7 @@ export function Calculator({ active = true }: { active?: boolean }) {
     <section className="pane pane-calc" aria-label="Hesap makinesi">
       <section className="display-panel" aria-live="polite" aria-atomic="true">
         <span className="display-label">sonuç</span>
-        {expression && <p className="expression-line">{expression}</p>}
+        <p className="expression-line">{expression}</p>
         <output className="calculator-display" aria-label={`Sonuç: ${display}`}>{display}</output>
       </section>
 
