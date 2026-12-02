@@ -3,9 +3,9 @@ import { SwRegister } from './sw-register'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Hesap Makinesi',
-  description: 'Hesap makinesi + custom.',
-  applicationName: 'Hesap Makinesi',
+  title: 'Cryptomath Daçka',
+  description: 'Cryptomath çözücü',
+  applicationName: 'Cryptomath Daçka',
   appleWebApp: {
     capable: true,
     title: 'Hesap',
