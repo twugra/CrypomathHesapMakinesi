@@ -174,4 +174,10 @@ input { -webkit-user-select: text; user-select: text; }
 .hidden-input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; font-size: 16px; /* 16px: iOS zoom yapmasın */ }
 .key-text { font-size: 13px; }
 
+/* ── iOS kapısı ───────────────────────────────────── */
+.gate { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); background: var(--bg); text-align: center; }
+.gate h1 { margin: 0; font-size: 22px; font-weight: 600; }
+.gate p, .gate ol { margin: 0; max-width: 320px; color: var(--muted); font-size: 15px; line-height: 1.5; }
+.gate ol { padding-left: 20px; text-align: left; }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }

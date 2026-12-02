@@ -38,8 +38,11 @@ function useSizeHint(refs: Refs) {
   const [hint, setHint] = useState<{ ok: boolean; text: string } | null>(null)
   useEffect(() => {
     const check = () => {
-      if (window.screen.width <= 600) {
-        setHint(null) // telefon: pencere boyutu ayarlanamaz
+      const standalone =
+        (navigator as Navigator & { standalone?: boolean }).standalone === true ||
+        window.matchMedia('(display-mode: standalone)').matches
+      if (window.screen.width <= 600 || standalone) {
+        setHint(null) // telefon / web app: pencere boyutu ayarlanamaz
         return
       }
       const t = measureTarget(refs)
