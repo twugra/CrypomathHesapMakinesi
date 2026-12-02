@@ -132,6 +132,9 @@ input { -webkit-user-select: text; user-select: text; }
 }
 .stage-slot { flex: 1; min-height: 0; display: flex; align-items: flex-start; justify-content: flex-start; }
 .stage-slot[hidden] { display: none; }
+/* hesap makinesi gizliyken de yerleşimde kalsın: boyutunu ölçebilelim */
+.stage-slot.is-off { position: absolute; left: 0; right: 0; top: 0; visibility: hidden; pointer-events: none; }
+.size-warn { position: fixed; z-index: 30; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); padding: 8px 12px; border: 1px solid var(--danger); border-radius: 10px; background: var(--surface); color: var(--danger); font-size: 13px; text-align: center; pointer-events: none; box-shadow: 0 8px 24px rgb(0 0 0 / 50%); }
 .pane { width: 100%; }
 .pane-calc { max-width: 360px; }
 .pane-custom { position: relative; max-width: 360px; }

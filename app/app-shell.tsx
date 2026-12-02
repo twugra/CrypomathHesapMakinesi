@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { Calculator } from './calculator'
 import { CustomPanel } from './custom-panel'
 
@@ -11,25 +11,43 @@ const items: { id: Tab; label: string }[] = [
   { id: 'custom', label: 'Crypto' },
 ]
 
-// Hesap makinesi sekmesinin doğal boyutu (px):
-//   genişlik : .stage padding 16×2 + .pane-calc 360                      = 392
-//   yükseklik: topbar 48 + padding 16 + ekran 124 + boşluk 12 + tuşlar 296 + padding 16 = 512
-const TARGET = { w: 392, h: 512 }
-const TOL = 10
+const TOL = 6 // px
 
-function useSizeHint() {
+type Refs = {
+  topbar: RefObject<HTMLElement | null>
+  stage: RefObject<HTMLElement | null>
+  calc: RefObject<HTMLElement | null>
+}
+
+// Hesap makinesi sekmesinin doğal boyutunu DOM'dan ölç: topbar + stage padding + hesap makinesi panosu.
+// (hesap makinesi sekmesi gizliyken de yerleşimde kalır, bkz. .stage-slot.is-off)
+function measureTarget({ topbar, stage, calc }: Refs) {
+  const pane = calc.current?.querySelector<HTMLElement>('.pane-calc')
+  if (!pane || !topbar.current || !stage.current) return null
+  const st = getComputedStyle(stage.current)
+  const padX = parseFloat(st.paddingLeft) + parseFloat(st.paddingRight)
+  const padY = parseFloat(st.paddingTop) + parseFloat(st.paddingBottom)
+  const natW = parseFloat(getComputedStyle(pane).maxWidth) || pane.offsetWidth // pane pencereye göre daralır, max-width doğal genişlik
+  return {
+    w: Math.ceil(natW + padX),
+    h: Math.ceil(topbar.current.offsetHeight + padY + pane.offsetHeight),
+  }
+}
+
+function useSizeHint(refs: Refs) {
   const [hint, setHint] = useState<{ ok: boolean; text: string } | null>(null)
   useEffect(() => {
-    const coarse = window.matchMedia('(pointer: coarse)')
     const check = () => {
-      if (coarse.matches) {
-        setHint(null) // telefon / tablet: pencere boyutu ayarlanamaz
+      if (window.screen.width <= 600) {
+        setHint(null) // telefon: pencere boyutu ayarlanamaz
         return
       }
+      const t = measureTarget(refs)
+      if (!t) return
       const w = window.innerWidth
       const h = window.innerHeight
-      const dw = w - TARGET.w
-      const dh = h - TARGET.h
+      const dw = w - t.w
+      const dh = h - t.h
       if (Math.abs(dw) <= TOL && Math.abs(dh) <= TOL) {
         setHint({ ok: true, text: 'boyut tamam ✓' })
         return
@@ -37,12 +55,18 @@ function useSizeHint() {
       const big = dw > TOL || dh > TOL
       const small = dw < -TOL || dh < -TOL
       const verb = big && small ? 'ayarla' : big ? 'küçült' : 'büyüt'
-      setHint({ ok: false, text: `ekranı ${verb}: ${w}×${h} → ${TARGET.w}×${TARGET.h}` })
+      setHint({ ok: false, text: `Pencereyi ${verb}: şu an ${w}×${h}, olması gereken ${t.w}×${t.h}` })
     }
     check()
     window.addEventListener('resize', check)
-    return () => window.removeEventListener('resize', check)
-  }, [])
+    const ro = new ResizeObserver(check)
+    if (refs.calc.current) ro.observe(refs.calc.current)
+    if (refs.topbar.current) ro.observe(refs.topbar.current)
+    return () => {
+      window.removeEventListener('resize', check)
+      ro.disconnect()
+    }
+  }, [refs])
   return hint
 }
 
@@ -83,11 +107,15 @@ export function AppShell() {
     return () => window.removeEventListener('keydown', onKey)
   }, [menuOpen])
 
-  const sizeHint = useSizeHint()
+  const topbarRef = useRef<HTMLElement>(null)
+  const stageRef = useRef<HTMLElement>(null)
+  const calcRef = useRef<HTMLDivElement>(null)
+  const refs = useRef<Refs>({ topbar: topbarRef, stage: stageRef, calc: calcRef }).current
+  const sizeHint = useSizeHint(refs)
 
   return (
     <div className="app">
-      <header className="topbar" data-no-calc>
+      <header className="topbar" data-no-calc ref={topbarRef}>
         <button
           type="button"
           className="menu-btn"
@@ -123,8 +151,14 @@ export function AppShell() {
         )}
       </header>
 
-      <main className="stage">
-        <div className="stage-slot" hidden={tab !== 'calc'}>
+      {sizeHint && !sizeHint.ok && (
+        <div className="size-warn" role="alert">
+          {sizeHint.text}
+        </div>
+      )}
+
+      <main className="stage" ref={stageRef}>
+        <div className={`stage-slot${tab !== 'calc' ? ' is-off' : ''}`} ref={calcRef}>
           <Calculator active={tab === 'calc'} />
         </div>
         <div className="stage-slot stage-slot-custom" hidden={tab !== 'custom'}>
