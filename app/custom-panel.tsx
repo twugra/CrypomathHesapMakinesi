@@ -65,12 +65,12 @@ const KEYS: readonly (readonly [string, string])[] = [
   ['7', 'ch'], ['8', 'ch'], ['9', 'ch'], ['Kopyala', 'copy'],
   ['4', 'ch'], ['5', 'ch'], ['6', 'ch'], ['Yapıştır', 'paste'],
   ['1', 'ch'], ['2', 'ch'], ['3', 'ch'], ['Klavye', 'kbd'],
-  ['␣', 'space'], ['0', 'ch'], ['.', 'ch'], ['↵', 'enter'],
+  ['Menü', 'menu'], ['0', 'ch'], ['.', 'ch'], ['↵', 'enter'],
 ]
 
 const KEY_CLASS: Record<string, string> = {
   ch: 'key-digit',
-  space: 'key-clear',
+  menu: 'key-clear key-text',
   back: 'key-clear',
   ac: 'key-clear',
   prev: 'key-clear',
@@ -86,7 +86,7 @@ const KEY_LABEL: Record<string, string> = {
   back: 'Sil',
   prev: 'Önceki sayfa',
   next: 'Sonraki sayfa',
-  space: 'Boşluk',
+  menu: 'Komut menüsü',
   enter: 'Enter',
 }
 
@@ -293,6 +293,18 @@ export function CustomPanel({ active, startSignal }: { active: boolean; startSig
     }
   }
 
+  // Menü: bekleyen soruyu iptal edip komut listesini göster
+  const openMenu = () => {
+    pending.current?.reject(new Cancelled())
+    pending.current = null
+    setQuestion(null)
+    setValue('')
+    setBuf([])
+    setPage(0)
+    setEcho('menu')
+    run('menu')
+  }
+
   const toggleKeyboard = () => {
     const el = inputRef.current
     if (!el) return
@@ -302,7 +314,7 @@ export function CustomPanel({ active, startSignal }: { active: boolean; startSig
 
   const press = (label: string, type: string) => {
     if (type === 'ch') setValue((v) => v + label)
-    else if (type === 'space') setValue((v) => v + ' ')
+    else if (type === 'menu') openMenu()
     else if (type === 'back') setValue((v) => [...v].slice(0, -1).join(''))
     else if (type === 'ac') ac()
     else if (type === 'prev') setPage(Math.max(0, p - 1))
