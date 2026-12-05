@@ -22,6 +22,7 @@ const MENU = [
   'binary · sayi · sezar',
   'vigenere · atbash',
   'zigzag · hill · scytale',
+  'manuel (zigzag satırları)',
   'menu · temizle',
 ]
 
@@ -223,6 +224,60 @@ async function zigzag(ctx: CustomCtx) {
   ctx.print('şifreli: ' + sifreli)
 }
 
+// ── manuel zigzag ────────────────────────────────────────────
+// Ray satırları elle girilir (en az 2), zigzag okunarak düz metin çıkar.
+
+async function manuel(ctx: CustomCtx) {
+  const satirlar: string[][] = []
+  while (true) {
+    const bos = satirlar.length >= 2
+    const g = await ctx.ask(`Satır ${satirlar.length + 1}${bos ? ' (boş = bitir)' : ''}: `)
+    const t = g.trim()
+    if (bos && (t === '' || lower(t, true) === 'bitti')) break
+    if (t === '') {
+      ctx.print('en az 2 satır gir.')
+      continue
+    }
+    satirlar.push([...t])
+  }
+
+  const ray = satirlar.length
+  const uzunluklar = satirlar.map((s) => s.length)
+  const n = uzunluklar.reduce((a, b) => a + b, 0)
+
+  // her karakterin hangi raya düştüğü (üstten başlar, aşağı iner, geri çıkar)
+  const desen: number[] = []
+  let r = 0
+  let adim = 1
+  for (let i = 0; i < n; i++) {
+    desen.push(r)
+    if (r === 0) adim = 1
+    else if (r === ray - 1) adim = -1
+    r += adim
+  }
+
+  const beklenen = Array(ray).fill(0)
+  desen.forEach((x) => beklenen[x]++)
+  if (beklenen.some((b, i) => b !== uzunluklar[i])) {
+    ctx.print('Satır uzunlukları zigzag ile uyuşmuyor.')
+    ctx.print('girilen: ' + uzunluklar.join(' '))
+    ctx.print('olması gereken: ' + beklenen.join(' '))
+    return
+  }
+
+  const sayac = Array(ray).fill(0)
+  const duz = desen.map((x) => satirlar[x][sayac[x]++]).join('')
+
+  const duzH = [...duz]
+  ctx.print('Zigzag deseni:')
+  for (let rr = 0; rr < ray; rr++) {
+    ctx.print(duzH.map((c, i) => (desen[i] === rr ? c : '.')).join(''))
+  }
+  ctx.print('')
+  ctx.print('düz: ' + duz)
+  ctx.print('şifreli: ' + satirlar.map((s) => s.join('')).join(''))
+}
+
 // ── hill ─────────────────────────────────────────────────────
 
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b))
@@ -399,6 +454,8 @@ export async function custom_running(ctx: CustomCtx, args: CustomArgs): Promise<
     vigenere,
     atbash,
     zigzag,
+    manuel,
+    mzigzag: manuel,
     hill,
     scytale,
   }
