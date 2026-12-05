@@ -22,7 +22,7 @@ const MENU = [
   'binary · sayi · sezar',
   'vigenere · atbash',
   'zigzag · hill · scytale',
-  'manuel (zigzag satırları)',
+  'mzigzag (zigzag manuel)',
   'menu · temizle',
 ]
 
